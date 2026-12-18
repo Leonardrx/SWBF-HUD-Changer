@@ -125,12 +125,31 @@ def main_window():
             selected_indices = listbox.curselection()
             selected_maps = [listbox.get(i) for i in selected_indices]
 
-            data.pop("mod_maps", None)
+            #check the diff of the selection
+            old_maps = data.get("mod_maps", [])
+            removed_maps = [m for m in old_maps if m not in selected_maps]
 
+            data.pop("mod_maps", None)
             data["mod_maps"] = selected_maps
 
             with open(json_path, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=4)
+
+            #restore the files of the deleted maps and delete their og back up
+            for map in removed_maps:
+                og_mod_dir = os.path.join("og", map)
+                og_file = os.path.join(og_mod_dir, "ingame.lvl")
+
+                if os.path.isfile(og_file):
+                    target_file = os.path.join(
+                        addon_path,
+                        map,
+                        "data",
+                        "_LVL_PC",
+                        "ingame.lvl"
+                    )
+                    shutil.copy2(og_file, target_file)
+                    shutil.rmtree(og_mod_dir)
 
             for map in selected_maps:
                 source_file = os.path.join(
@@ -150,12 +169,25 @@ def main_window():
                     target_file = os.path.join(og_mod_dir, "ingame.lvl")
                     shutil.copy2(source_file, target_file)
 
+                mod_map_fix = Path("mod_map_fix")
+
+                for file in mod_map_fix.iterdir():
+
+                    if file.name == "1playerhud.hud_":
+                        subprocess.run(["tools/LVLTool.exe", "-file", source_file, "-r", file],creationflags=subprocess.CREATE_NO_WINDOW)
+                
+                    elif file.name == "hudtransforms.hud_":
+                        subprocess.run(["tools/LVLTool.exe", "-file", source_file, "-r", file],creationflags=subprocess.CREATE_NO_WINDOW)
+
             selection_window.destroy()
 
         button = Button(selection_window, text="Apply", command=confirm_selection, bg="#474747", fg="#CACACA")
         button.pack(pady=5)
 
     def restore_og():
+
+        with open(json_path, "r") as f:
+            data = json.load(f)
 
         #reapplies all the ingame.lvl files that were in the users game files before the SWBF HUD Changer made changes to it
         if rema_check == 0:
@@ -166,41 +198,48 @@ def main_window():
             for name in data.get("mod_maps", []):
                 mod_path = os.path.join("og", name, "ingame.lvl")
                 addon_path = os.path.join(gamedata_path, "addon", name, "data", "_lvl_pc")
+                og_mod_dir = os.path.join("og", name)
                 shutil.copy2(mod_path, addon_path)
+                shutil.rmtree(og_mod_dir)
+
+            data.pop("mod_maps", None)
+            with open(json_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=4)
+
 
         else:
 
-            og_dir = "og"
-            og_dir = Path(og_dir)
+            og_dir = Path("og")
             gamedata_path = game_path.replace("\\data\\_lvl_pc", "")
             rema_hud_path = os.path.join(gamedata_path, "addon", "Remaster", "HUD")
 
             for file in og_dir.iterdir():
                 shutil.copy2(file, rema_hud_path)
 
+            for name in data.get("mod_maps", []):
+                mod_path = os.path.join("og", name, "ingame.lvl")
+                addon_path = os.path.join(gamedata_path, "addon", name, "data", "_lvl_pc")
+                og_mod_dir = os.path.join("og", name)
+                shutil.copy2(mod_path, addon_path)
+                shutil.rmtree(og_mod_dir)
+                
+            data.pop("mod_maps", None)
+            with open(json_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=4)
 
 
-    if rema_check == 0:
-        btn1 = Button(root3, text="Change Crosshair", command=change_crosshair, font=("Arial", 20), bg="#474747", fg="#CACACA")
-        btn1.place(relx=0.5, rely=0.3, anchor="center")
 
-        btn2 = Button(root3, text="Change HUD", command=change_hud, font=("Arial", 20), bg="#474747", fg="#CACACA")
-        btn2.place(relx=0.5, rely=0.5, anchor="center")
+    btn1 = Button(root3, text="Change Crosshair", command=change_crosshair, font=("Arial", 20), bg="#474747", fg="#CACACA")
+    btn1.place(relx=0.5, rely=0.3, anchor="center")
 
-        btn3 = Button(root3, text="Select Mod Maps", command=mod_selection, font=("Arial", 20), bg="#474747", fg="#CACACA")
-        btn3.place(relx=0.5, rely=0.7, anchor="center")
+    btn2 = Button(root3, text="Change HUD", command=change_hud, font=("Arial", 20), bg="#474747", fg="#CACACA")
+    btn2.place(relx=0.5, rely=0.5, anchor="center")
 
-        btn4 = Button(root3, text="Restore Vanilla", command=restore_og, font=("Arial", 15), bg="#474747", fg="#CACACA")
-        btn4.place(relx=0.5, rely=0.9, anchor="center")
-    else:
-        btn1 = Button(root3, text="Change Crosshair", command=change_crosshair, font=("Arial", 20), bg="#474747", fg="#CACACA")
-        btn1.place(relx=0.5, rely=0.35, anchor="center")
+    btn3 = Button(root3, text="Select Mod Maps", command=mod_selection, font=("Arial", 20), bg="#474747", fg="#CACACA")
+    btn3.place(relx=0.5, rely=0.7, anchor="center")
 
-        btn2 = Button(root3, text="Change HUD", command=change_hud, font=("Arial", 20), bg="#474747", fg="#CACACA")
-        btn2.place(relx=0.5, rely=0.6, anchor="center")
-
-        btn4 = Button(root3, text="Restore Vanilla", command=restore_og, font=("Arial", 15), bg="#474747", fg="#CACACA")
-        btn4.place(relx=0.5, rely=0.85, anchor="center")
+    btn4 = Button(root3, text="Restore Vanilla", command=restore_og, font=("Arial", 15), bg="#474747", fg="#CACACA")
+    btn4.place(relx=0.5, rely=0.9, anchor="center")
 
     root3.mainloop()
 
@@ -274,34 +313,6 @@ def hud_window():
             shutil.copy2('ingame.lvl', "rcs/ingame.lvl") 
             delete_ingame = "ingame.lvl"
             os.remove(delete_ingame)
-            gamedata_path = game_path.replace("\\data\\_lvl_pc", "")
-            addon_path = os.path.join(gamedata_path, "addon")
-
-            #similar process for the mod maps but just in a loop untill every entry from the json file was applied once
-            for name in data.get("mod_maps", []):
-                mod_path = os.path.join("og", name, "ingame.lvl")
-                shutil.copy2(mod_path, 'ingame.lvl')
-
-                for file in hud_folder.iterdir():
-                    if file.name == "1playerhud.hud_":
-                        subprocess.run(["tools/LVLTool.exe", "-file", "ingame.lvl", "-r", file],creationflags=subprocess.CREATE_NO_WINDOW)
-
-                    elif file.name == "hudtransforms.hud_":
-                        subprocess.run(["tools/LVLTool.exe", "-file", "ingame.lvl", "-r", file],creationflags=subprocess.CREATE_NO_WINDOW)
-
-                    else:
-                        subprocess.run(["tools/LVLTool.exe", "-file", "ingame.lvl", "-a", file],creationflags=subprocess.CREATE_NO_WINDOW)
-
-                game_mod_path = os.path.join(addon_path, name, "data/_LVL_PC")
-                shutil.copy2('ingame.lvl', game_mod_path) 
-                rcs_mod_dir = os.path.join("rcs", name)
-
-                if not os.path.isdir(rcs_mod_dir):
-                    os.makedirs(rcs_mod_dir, exist_ok=True)
-
-                shutil.copy2('ingame.lvl', rcs_mod_dir)
-                delete_ingame = "ingame.lvl"
-                os.remove(delete_ingame)
         
         else:
 
@@ -482,18 +493,6 @@ def crosshair_window():
 
                 delete_ingame = "ingame.lvl"
                 os.remove(delete_ingame)
-                gamedata_path = game_path.replace("\\data\\_lvl_pc", "")
-                addon_path = os.path.join(gamedata_path, "addon")
-
-                #read the selected mod maps from the json and apply the crosshair to every one of them
-                for name in json_data.get("mod_maps", []):
-                    mod_path = os.path.join("rcs", name, "ingame.lvl")
-                    shutil.copy2(mod_path, 'ingame.lvl')
-                    subprocess.run(["tools/LVLTool.exe", "-file", "ingame.lvl", "-r", "hud_bullseye.texture"],creationflags=subprocess.CREATE_NO_WINDOW)
-                    game_mod_path = os.path.join(addon_path, name, "data/_LVL_PC")
-                    shutil.copy2('ingame.lvl', game_mod_path)
-                    delete_ingame = "ingame.lvl"
-                    os.remove(delete_ingame)
 
                 delete_cross = "hud_bullseye.texture"
                 os.remove(delete_cross)
