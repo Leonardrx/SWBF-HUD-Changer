@@ -29,7 +29,7 @@ On the first launch, select your GameData folder. This path will be saved for fu
 
 - Modernised: A modernised version of the Battlefront 2 HUD inspired by the 2017 Battlefront 2.
 
-- Modernised 16-9: A modernised version of modernised HUD created with 16-9 aspect resolutions in mind.
+- Modernised 16-9: A altered version of modernised HUD, created with 16-9 aspect resolutions in mind.
 
 - Default optimized for Crosshair: A slightly changed version of the original HUD to look better with a normal crosshair.
 
