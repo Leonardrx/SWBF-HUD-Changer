@@ -25,9 +25,11 @@ The SWBF HUD Changer is an application focused on changing the HUD of Star Wars 
 2. Applying a Crosshair without applying an HUD beforehand will not work.
 3. The Programm will automatically detect if you got Anakins Remastered Mod installed.
 
-On the first launch, select your GameData folder. This path will be saved for future use. After selecting it, press on "Change HUD." You can choose from three different HUDs:
+On the first launch, select your GameData folder. This path will be saved for future use. After selecting it, press on "Change HUD." You can choose from four different HUDs:
 
-- Modernized: A modernized version of the Battlefront 2 HUD inspired by the 2017 Battlefront 2.
+- Modernised: A modernised version of the Battlefront 2 HUD inspired by the 2017 Battlefront 2.
+
+- Modernised 16-9: A modernised version of modernised HUD created with 16-9 aspect resolutions in mind.
 
 - Default optimized for Crosshair: A slightly changed version of the original HUD to look better with a normal crosshair.
 
@@ -39,13 +41,11 @@ You can now start your game and see if it was applied correctly.
 
 If you find yourself wanting to use a different crosshair, open up the SWBF HUD Changer and press on "Change Crosshair." Select one of the preinstalled ones and apply your desired one. You can preview them by selecting one and pressing on "Preview." 
 
-### Selecting Mod Maps (only when not using the Remastered Mod)
+### Selecting Mod Maps
 
-You may find yourself playing a mod map and seeing the HUD overlapping with the original one. That is caused by the mod map using their own ingame.lvl. 
+You may find yourself playing a mod map and seeing the HUD overlapping with the original one. That is caused by the mod map loading the HUD files from their own ingame.lvl file. 
 
 To solve this press on "Select Mod Maps" in the SWBF HUD Changer and select the mod map that is causing issues and apply. This selection will be saved until you apply a different one. 
-
-Then simply apply the HUD you want again. 
 
 Note that this only works when the mod map has the ingame.lvl file under "abc/data/_LVL_PC."
 
